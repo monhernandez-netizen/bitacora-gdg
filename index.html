@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitácora GDG</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#F4F6F5; --surface:#FFFFFF; --surface-2:#EAEFEE;
+    --text:#1B2430; --text-muted:#5B6672;
+    --primary:#1E4E5F; --primary-strong:#14384A;
+    --accent:#E2712B; --accent-soft:#FBE3D2;
+    --border:#D7DEDC;
+    --success:#2F8F5B; --success-soft:#DCEFE3;
+    --warning:#C98A1E; --warning-soft:#F7E7C9;
+    --danger:#C0392B; --danger-soft:#F6DAD5;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(20,30,35,.06), 0 4px 14px rgba(20,30,35,.08);
+    --font-display:'Barlow Semi Condensed',sans-serif;
+    --font-body:'Work Sans',sans-serif;
+    --font-mono:'IBM Plex Mono',monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#10161B; --surface:#171F26; --surface-2:#1E2830;
+      --text:#E7EDF0; --text-muted:#93A1AA;
+      --primary:#5CB2C7; --primary-strong:#7FC4D6;
+      --accent:#F0924C; --accent-soft:#3A2A1C;
+      --border:#2A3742;
+      --success:#5FBE8B; --success-soft:#1D3327;
+      --warning:#E0B15A; --warning-soft:#3A2E14;
+      --danger:#E27C6E; --danger-soft:#3A211D;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 18px rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#10161B; --surface:#171F26; --surface-2:#1E2830;
+    --text:#E7EDF0; --text-muted:#93A1AA;
+    --primary:#5CB2C7; --primary-strong:#7FC4D6;
+    --accent:#F0924C; --accent-soft:#3A2A1C;
+    --border:#2A3742;
+    --success:#5FBE8B; --success-soft:#1D3327;
+    --warning:#E0B15A; --warning-soft:#3A2E14;
+    --danger:#E27C6E; --danger-soft:#3A211D;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 18px rgba(0,0,0,.45);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);}
+  h1,h2,h3,.brand,.nav-item,.kpi-label,.section-title{font-family:var(--font-display);}
+  .mono{font-family:var(--font-mono);}
+  button,input,select,textarea{font-family:inherit;color:inherit;}
+
+  .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh;}
+  .sidebar{background:var(--primary-strong);color:#EAF3F5;display:flex;flex-direction:column;padding:20px 14px;gap:22px;position:sticky;top:0;height:100vh;}
+  .brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;letter-spacing:.3px;color:#fff;padding:0 6px;}
+  .brand-mark{width:34px;height:34px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;overflow:hidden;}
+  .brand-mark img{width:100%;height:100%;object-fit:cover;display:block;}
+  .nav{display:flex;flex-direction:column;gap:4px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:transparent;border:none;color:#CBE0E5;text-align:left;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:.2px;}
+  .nav-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .nav-item.active{background:rgba(255,255,255,.14);color:#fff;}
+  .nav-icon{width:18px;text-align:center;}
+  .sidebar-footer{margin-top:auto;padding:12px 10px 4px;font-size:12px;color:#9FBAC0;border-top:1px solid rgba(255,255,255,.12);}
+  .sidebar-footer strong{display:block;color:#EAF3F5;font-size:13px;margin-bottom:2px;}
+
+  .main{display:flex;flex-direction:column;min-width:0;}
+  .topbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .view-title{font-size:22px;font-weight:600;margin:0;flex:none;}
+  .search-wrap{position:relative;flex:1;min-width:220px;max-width:420px;margin-left:auto;}
+  .search-input{width:100%;padding:10px 14px 10px 36px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:14px;outline:none;}
+  .search-input:focus{border-color:var(--primary);}
+  .search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:14px;}
+  .search-results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);max-height:360px;overflow:auto;z-index:20;}
+  .search-results .sr-group-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);padding:10px 14px 4px;}
+  .sr-item{display:flex;flex-direction:column;gap:1px;padding:9px 14px;cursor:pointer;border-top:1px solid var(--border);}
+  .sr-item:first-child{border-top:none;}
+  .sr-item:hover{background:var(--surface-2);}
+  .sr-item .sr-title{font-size:14px;font-weight:600;}
+  .sr-item .sr-sub{font-size:12px;color:var(--text-muted);}
+  .sr-empty{padding:14px;font-size:13px;color:var(--text-muted);}
+
+  .content{padding:24px 28px 60px;flex:1;}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:600;padding:9px 14px;cursor:pointer;white-space:nowrap;}
+  .btn:hover{border-color:var(--primary);}
+  .btn:disabled{opacity:.6;cursor:default;}
+  .btn-primary{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .btn-primary:hover{background:var(--primary-strong);border-color:var(--primary-strong);}
+  .btn-accent{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn-accent:hover{filter:brightness(.94);}
+  .btn-ghost{background:transparent;border-color:transparent;padding:8px 10px;}
+  .btn-ghost:hover{background:var(--surface-2);}
+  .btn-sm{padding:6px 10px;font-size:13px;}
+  .btn-danger{color:var(--danger);}
+
+  .banner{display:flex;align-items:center;gap:12px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--radius);padding:12px 16px;margin-bottom:20px;font-size:13.5px;}
+  .banner strong{font-family:var(--font-display);}
+  .banner .btn{margin-left:auto;flex:none;}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:26px;}
+  .kpi-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);}
+  .kpi-label{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);font-weight:600;}
+  .kpi-value{font-family:var(--font-mono);font-size:30px;font-weight:500;margin-top:6px;line-height:1;}
+  .kpi-value.accent{color:var(--accent);}
+
+  .section-title{font-size:16px;font-weight:600;margin:0 0 12px;display:flex;align-items:center;gap:8px;}
+  .section-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px;flex-wrap:wrap;}
+
+  .grid-2{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;}
+  @media (max-width:980px){.grid-2{grid-template-columns:1fr;}}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+  .card-pad{padding:16px 18px;}
+
+  .list{display:flex;flex-direction:column;}
+  .list-item{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--border);cursor:pointer;}
+  .list-item:first-child{border-top:none;}
+  .list-item:hover{background:var(--surface-2);}
+  .list-item .li-main{flex:1;min-width:0;}
+  .li-title{font-weight:600;font-size:14.5px;}
+  .li-sub{font-size:12.5px;color:var(--text-muted);margin-top:1px;}
+  .li-meta{font-size:12px;color:var(--text-muted);text-align:right;font-family:var(--font-mono);flex:none;}
+  .chevron{color:var(--text-muted);flex:none;}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;letter-spacing:.02em;}
+  .badge-neutral{background:var(--surface-2);color:var(--text-muted);}
+  .badge-warning{background:var(--warning-soft);color:var(--warning);}
+  .badge-success{background:var(--success-soft);color:var(--success);}
+  .badge-accent{background:var(--accent-soft);color:var(--accent);}
+
+  .empty-state{padding:34px 18px;text-align:center;color:var(--text-muted);font-size:14px;}
+  .empty-state .btn{margin-top:12px;}
+
+  .table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  .table th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);padding:8px 14px;border-bottom:1px solid var(--border);}
+  .table td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top;}
+  .table tr:last-child td{border-bottom:none;}
+  .table td.num{font-family:var(--font-mono);}
+
+  .breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted);margin-bottom:6px;}
+  .breadcrumb button{background:none;border:none;color:var(--primary);font-weight:600;cursor:pointer;padding:0;font-size:13px;}
+  .breadcrumb button:hover{text-decoration:underline;}
+
+  .detail-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px;flex-wrap:wrap;}
+  .detail-title{font-size:24px;font-weight:600;margin:2px 0 4px;}
+  .detail-sub{color:var(--text-muted);font-size:14px;display:flex;gap:14px;flex-wrap:wrap;}
+  .detail-actions{display:flex;gap:8px;flex:none;}
+
+  .info-rows{display:flex;flex-direction:column;gap:10px;}
+  .info-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0;}
+  .info-row .k{color:var(--text-muted);}
+  .info-row .v{font-weight:500;text-align:right;}
+
+  .aparato-card{border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;cursor:pointer;display:flex;flex-direction:column;gap:4px;}
+  .aparato-card:hover{border-color:var(--primary);}
+  .aparato-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;}
+  .aparato-type{font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+  .aparato-name{font-weight:600;font-size:15px;}
+  .aparato-meta{font-size:12.5px;color:var(--text-muted);}
+
+  .modal-backdrop{position:fixed;inset:0;background:rgba(15,20,24,.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+  .modal{background:var(--surface);border-radius:14px;width:100%;max-width:480px;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border);}
+  .modal-header h3{margin:0;font-size:18px;}
+  .modal-body{padding:18px 20px;}
+  .modal-close{background:none;border:none;font-size:20px;color:var(--text-muted);cursor:pointer;line-height:1;}
+
+  .form-field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+  .form-field label{font-size:12.5px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;}
+  .form-field input,.form-field select,.form-field textarea{padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:14px;}
+  .form-field input:focus,.form-field select:focus,.form-field textarea:focus{outline:none;border-color:var(--primary);}
+  .form-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;}
+  .field-error{font-size:12px;color:var(--danger);}
+
+  .loading{padding:40px;text-align:center;color:var(--text-muted);font-size:14px;}
+
+  .codigo-badge{font-family:var(--font-mono);font-size:11.5px;background:var(--surface-2);color:var(--text-muted);padding:3px 9px;border-radius:6px;letter-spacing:.03em;border:1px solid var(--border);}
+
+  .label-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 18px;border:1px dashed var(--border);border-radius:12px;background:var(--surface-2);}
+  .label-qr-box{background:#fff;padding:10px;border-radius:8px;}
+  .label-code{font-family:var(--font-mono);font-size:19px;font-weight:600;letter-spacing:.04em;color:var(--primary-strong);}
+  .label-meta{font-size:13px;color:var(--text-muted);text-align:center;}
+  .label-hint{font-size:12.5px;color:var(--text-muted);text-align:center;margin-top:2px;max-width:260px;}
+
+  .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px;}
+  .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:32px 30px;width:100%;max-width:380px;}
+  .auth-logo{width:72px;height:72px;border-radius:16px;overflow:hidden;margin:0 auto 18px;display:block;box-shadow:var(--shadow);}
+  .auth-logo img{width:100%;height:100%;object-fit:cover;display:block;}
+  .auth-title{text-align:center;font-size:21px;font-weight:700;margin:0 0 4px;}
+  .auth-sub{text-align:center;font-size:13px;color:var(--text-muted);margin:0 0 22px;}
+  .auth-toggle{text-align:center;font-size:13px;margin-top:14px;color:var(--text-muted);}
+  .auth-toggle button{background:none;border:none;color:var(--primary);font-weight:600;cursor:pointer;padding:0;font-size:13px;}
+  .auth-toggle button:hover{text-decoration:underline;}
+  .auth-error{font-size:13px;color:var(--danger);background:var(--danger-soft);border-radius:8px;padding:9px 12px;margin-bottom:14px;}
+  .auth-notice{font-size:13px;color:var(--success);background:var(--success-soft);border-radius:8px;padding:9px 12px;margin-bottom:14px;}
+  .auth-submit{width:100%;justify-content:center;}
+
+  @media (max-width:760px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{position:sticky;height:auto;flex-direction:row;align-items:center;padding:12px 14px;gap:14px;overflow-x:auto;}
+    .brand{padding:0;}
+    .nav{flex-direction:row;}
+    .sidebar-footer{display:none;}
+    .topbar{padding:14px 16px;}
+    .content{padding:18px 16px 50px;}
+    .search-wrap{max-width:none;width:100%;order:3;margin-left:0;}
+    .form-row2{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="auth-wrap" id="authScreen">
+  <div class="auth-card">
+    <span class="auth-logo"><img src="logo.png" alt="Soluciones Integrales GDG"></span>
+    <h1 class="auth-title">Bitácora GDG</h1>
+    <p class="auth-sub" id="authSubtitle">Iniciá sesión para continuar</p>
+    <div id="authMsgBox"></div>
+    <form id="fAuth">
+      <div class="form-field"><label>Email</label><input name="email" type="email" required autocomplete="username"></div>
+      <div class="form-field"><label>Contraseña</label><input name="password" type="password" required minlength="6" autocomplete="current-password"></div>
+      <button type="submit" class="btn btn-primary auth-submit" id="authSubmitBtn">Iniciar sesión</button>
+    </form>
+    <div class="auth-toggle" id="authToggle">¿Primera vez? <button type="button" id="btnToAlta">Creá tu cuenta</button></div>
+  </div>
+</div>
+
+<div class="app" id="appShell" hidden>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"><img src="logo.png" alt="GDG"></span> Bitácora GDG</div>
+    <nav class="nav" id="nav">
+      <button class="nav-item" data-view="dashboard"><span class="nav-icon">▤</span> Panel</button>
+      <button class="nav-item" data-view="clientes"><span class="nav-icon">☰</span> Clientes</button>
+    </nav>
+    <div class="sidebar-footer">
+      <strong>Soluciones Integrales GDG</strong>Historial de clientes y equipos
+      <div style="margin-top:10px;"><button class="btn btn-sm" id="btnLogout" style="width:100%;justify-content:center;">Cerrar sesión</button></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h1 class="view-title" id="viewTitle">Panel</h1>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input class="search-input" id="searchInput" type="text" placeholder="Buscar cliente o aparato…" autocomplete="off">
+        <div class="search-results" id="searchResults" hidden></div>
+      </div>
+    </div>
+    <div class="content" id="content"><div class="loading">Cargando…</div></div>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+   * 0. CONEXIÓN A SUPABASE
+   * ========================================================== */
+  const SUPABASE_URL = 'https://nhgqcyvqmmuspghdqtuo.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_4tTAesKgYCKQrwc3OeUSlw_92O2glw6';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const SITE_BASE = location.href.split('#')[0];
+
+  const $ = (sel, root) => (root||document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root||document).querySelectorAll(sel));
+
+  function esc(str){
+    return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  /* ============================================================
+   * 1. DATA LAYER — todas las lecturas/escrituras a Supabase pasan
+   *    por acá. El resto de la app no sabe que hay SQL atrás.
+   * ========================================================== */
+  const todayStr = () => new Date().toISOString().slice(0,10);
+
+  function orThrow(error){ if(error) throw error; }
+
+  const Data = {
+    clientes: {
+      list: async () => { const {data,error} = await sb.from('clientes').select('*').order('nombre'); orThrow(error); return data; },
+      get: async (id) => { const {data,error} = await sb.from('clientes').select('*').eq('id',id).maybeSingle(); orThrow(error); return data; },
+      add: async (fields) => {
+        const {data,error} = await sb.from('clientes').insert({
+          nombre: fields.nombre, telefono: fields.telefono, email: fields.email,
+          direccion: fields.direccion, notas: fields.notas, ejemplo:false,
+        }).select().single();
+        orThrow(error); return data;
+      },
+      update: async (id, fields) => { const {error} = await sb.from('clientes').update(fields).eq('id',id); orThrow(error); },
+      delete: async (id) => { const {error} = await sb.from('clientes').delete().eq('id',id); orThrow(error); },
+    },
+    aparatos: {
+      byCliente: async (clienteId) => {
+        const {data,error} = await sb.from('aparatos').select('*, clienteId:cliente_id').eq('cliente_id',clienteId);
+        orThrow(error); return data;
+      },
+      get: async (id) => {
+        const {data,error} = await sb.from('aparatos').select('*, clienteId:cliente_id').eq('id',id).maybeSingle();
+        orThrow(error); return data;
+      },
+      add: async (fields) => {
+        const {data,error} = await sb.from('aparatos').insert({
+          cliente_id: fields.clienteId, codigo: fields.codigo, tipo: fields.tipo,
+          marca: fields.marca, modelo: fields.modelo, ubicacion: fields.ubicacion,
+          notas: fields.notas, ejemplo:false,
+        }).select('*, clienteId:cliente_id').single();
+        orThrow(error); return data;
+      },
+      update: async (id, fields) => { const {error} = await sb.from('aparatos').update(fields).eq('id',id); orThrow(error); },
+      count: async () => { const {count,error} = await sb.from('aparatos').select('*',{count:'exact',head:true}); orThrow(error); return count || 0; },
+      all: async () => { const {data,error} = await sb.from('aparatos').select('*, clienteId:cliente_id'); orThrow(error); return data; },
+    },
+    servicios: {
+      byAparato: async (aparatoId) => {
+        const {data,error} = await sb.from('servicios')
+          .select('*, aparatoId:aparato_id, clienteId:cliente_id, tipoServicio:tipo_servicio, proximoMantenimiento:proximo_mantenimiento')
+          .eq('aparato_id',aparatoId).order('fecha',{ascending:false});
+        orThrow(error); return data;
+      },
+      recientes: async (n) => {
+        const {data,error} = await sb.from('servicios')
+          .select('*, aparatoId:aparato_id, clienteId:cliente_id, tipoServicio:tipo_servicio, proximoMantenimiento:proximo_mantenimiento')
+          .order('fecha',{ascending:false}).limit(n);
+        orThrow(error); return data;
+      },
+      esteMes: async () => {
+        const primero = todayStr().slice(0,7) + '-01';
+        const {data,error} = await sb.from('servicios').select('id').gte('fecha',primero);
+        orThrow(error); return data;
+      },
+      proximos: async () => {
+        const {data,error} = await sb.from('servicios')
+          .select('*, aparatoId:aparato_id, clienteId:cliente_id, proximoMantenimiento:proximo_mantenimiento')
+          .gte('proximo_mantenimiento', todayStr()).order('proximo_mantenimiento',{ascending:true}).limit(30);
+        orThrow(error); return data;
+      },
+      add: async (fields) => {
+        const {error} = await sb.from('servicios').insert({
+          aparato_id: fields.aparatoId, cliente_id: fields.clienteId, tipo_servicio: fields.tipoServicio,
+          fecha: fields.fecha, descripcion: fields.descripcion, tecnico: fields.tecnico,
+          costo: fields.costo, proximo_mantenimiento: fields.proximoMantenimiento, ejemplo:false,
+        });
+        orThrow(error);
+      },
+    },
+    buscarPorCodigo: async (codigo) => {
+      const {data,error} = await sb.from('aparatos').select('id').eq('codigo',codigo).limit(1);
+      orThrow(error); return (data && data[0]) || null;
+    },
+    deleteExampleData: async () => {
+      for(const tabla of ['servicios','aparatos','clientes']){
+        const {error} = await sb.from(tabla).delete().eq('ejemplo',true);
+        orThrow(error);
+      }
+    },
+  };
+
+  /* ============================================================
+   * 2. AUTENTICACIÓN (Supabase Auth — email + contraseña)
+   * ========================================================== */
+  let authMode = 'login';
+  let appBooted = false;
+
+  function setAuthMode(mode){
+    authMode = mode;
+    $('#authSubtitle').textContent = mode==='login' ? 'Iniciá sesión para continuar' : 'Creá tu cuenta para empezar';
+    $('#authSubmitBtn').textContent = mode==='login' ? 'Iniciar sesión' : 'Crear cuenta';
+    const toggle = $('#authToggle');
+    toggle.innerHTML = mode==='login'
+      ? '¿Primera vez? <button type="button" id="btnToAlta">Creá tu cuenta</button>'
+      : '¿Ya tenés cuenta? <button type="button" id="btnToLogin">Iniciá sesión</button>';
+    const btn = mode==='login' ? $('#btnToAlta') : $('#btnToLogin');
+    if(btn) btn.addEventListener('click', () => setAuthMode(mode==='login'?'signup':'login'));
+    $('#authMsgBox').innerHTML = '';
+  }
+  setAuthMode('login');
+
+  $('#fAuth').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const email = fd.get('email').trim();
+    const password = fd.get('password');
+    const submitBtn = $('#authSubmitBtn');
+    $('#authMsgBox').innerHTML = '';
+    submitBtn.disabled = true;
+    try{
+      if(authMode === 'login'){
+        const {error} = await sb.auth.signInWithPassword({email, password});
+        if(error) throw error;
+      } else {
+        const {data, error} = await sb.auth.signUp({email, password});
+        if(error) throw error;
+        if(!data.session){
+          $('#authMsgBox').innerHTML = `<div class="auth-notice">Cuenta creada. Si tu organización pidió confirmación por mail, abrí ese correo y después iniciá sesión acá.</div>`;
+          setAuthMode('login');
+        }
+      }
+    }catch(err){
+      $('#authMsgBox').innerHTML = `<div class="auth-error">${esc(err.message || 'Ocurrió un error.')}</div>`;
+    }finally{
+      submitBtn.disabled = false;
+    }
+  });
+
+  $('#btnLogout').addEventListener('click', async () => { await sb.auth.signOut(); });
+
+  function showApp(){
+    $('#authScreen').hidden = true;
+    $('#appShell').hidden = false;
+    if(!appBooted){
+      appBooted = true;
+      bootApp();
+    }
+  }
+  function showAuth(){
+    $('#appShell').hidden = true;
+    $('#authScreen').hidden = false;
+    $('#fAuth').reset();
+  }
+
+  sb.auth.onAuthStateChange((event, session) => {
+    if(session) showApp(); else showAuth();
+  });
+
+  /* ============================================================
+   * 3. ESTADO + NAVEGACIÓN
+   * ========================================================== */
+  const State = { view:'dashboard', params:{} };
+
+  function pathFor(view, params){
+    if(view === 'aparatoDetalle') return '#/aparato/' + encodeURIComponent((params && params.id) || '');
+    if(view === 'clienteDetalle') return '#/cliente/' + encodeURIComponent((params && params.id) || '');
+    if(view === 'clientes') return '#/clientes';
+    return '#/';
+  }
+  function navigate(view, params){
+    State.view = view;
+    State.params = params || {};
+    closeSearchResults();
+    try{ history.replaceState(null, '', pathFor(view, State.params)); }catch(e){}
+    render();
+  }
+
+  /* ============================================================
+   * 4. UTILIDADES
+   * ========================================================== */
+  function fmtFecha(iso){
+    if(!iso) return '—';
+    const [y,m,d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+  function fmtMoneda(n){
+    if(n === undefined || n === null || n === '') return '—';
+    return '$' + Number(n).toLocaleString('es-AR');
+  }
+  const TIPOS_SERVICIO = ['Mantenimiento preventivo','Reparación','Instalación','Revisión / diagnóstico'];
+  const TIPOS_APARATO = ['Heladera','Lavarropas / secarropas','Aire acondicionado','Termotanque / calefón','Cocina / horno','Instalación eléctrica','Instalación de gas','Plomería / cañería','Otro'];
+
+  const CODIGO_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sin 0/O/1/I para no confundir al anotarlo a mano
+  function generarCodigo(){
+    let c = '';
+    for(let i=0;i<5;i++) c += CODIGO_CHARS[Math.floor(Math.random()*CODIGO_CHARS.length)];
+    return 'GDG-' + c;
+  }
+  function daysUntil(iso){
+    return Math.round((new Date(iso+'T00:00:00') - new Date(todayStr()+'T00:00:00')) / 86400000);
+  }
+
+  /* ============================================================
+   * 5. BÚSQUEDA GLOBAL (clientes + aparatos)
+   * ========================================================== */
+  let searchDebounce = null;
+  function onSearchInput(e){
+    const term = e.target.value.trim();
+    clearTimeout(searchDebounce);
+    if(!term){ closeSearchResults(); return; }
+    searchDebounce = setTimeout(() => runSearch(term), 180);
+  }
+  async function runSearch(term){
+    const t = term.toLowerCase();
+    const [clientes, aparatos] = await Promise.all([Data.clientes.list(), Data.aparatos.all()]);
+    const clientesMatch = clientes.filter(c => (c.nombre||'').toLowerCase().includes(t) || (c.telefono||'').includes(t)).slice(0,6);
+    const aparatosMatch = aparatos.filter(a => [a.tipo,a.marca,a.modelo,a.codigo].some(v => (v||'').toLowerCase().includes(t))).slice(0,6);
+    renderSearchResults(clientesMatch, aparatosMatch);
+  }
+  function renderSearchResults(clientes, aparatos){
+    const box = $('#searchResults');
+    if(clientes.length===0 && aparatos.length===0){
+      box.innerHTML = `<div class="sr-empty">Sin resultados</div>`;
+      box.hidden = false;
+      return;
+    }
+    let html = '';
+    if(clientes.length){
+      html += `<div class="sr-group-label">Clientes</div>`;
+      html += clientes.map(c => `<div class="sr-item" data-goto-cliente="${c.id}"><span class="sr-title">${esc(c.nombre)}</span><span class="sr-sub">${esc(c.telefono||'sin teléfono')}</span></div>`).join('');
+    }
+    if(aparatos.length){
+      html += `<div class="sr-group-label">Aparatos</div>`;
+      html += aparatos.map(a => `<div class="sr-item" data-goto-aparato="${a.id}"><span class="sr-title">${esc(a.tipo)} · ${esc(a.marca||'')}</span><span class="sr-sub">${a.codigo?esc(a.codigo)+' · ':''}${esc(a.modelo||'')}</span></div>`).join('');
+    }
+    box.innerHTML = html;
+    box.hidden = false;
+  }
+  function closeSearchResults(){
+    const box = $('#searchResults');
+    if(box){ box.hidden = true; box.innerHTML=''; }
+    const input = $('#searchInput');
+    if(input) input.value = '';
+  }
+  document.addEventListener('click', (e) => {
+    const srItemCliente = e.target.closest('[data-goto-cliente]');
+    const srItemAparato = e.target.closest('[data-goto-aparato]');
+    if(srItemCliente){ navigate('clienteDetalle', {id: srItemCliente.dataset.gotoCliente}); return; }
+    if(srItemAparato){ navigate('aparatoDetalle', {id: srItemAparato.dataset.gotoAparato}); return; }
+    if(!e.target.closest('.search-wrap')) closeSearchResults();
+  });
+
+  /* ============================================================
+   * 6. MODALES / FORMULARIOS
+   * ========================================================== */
+  function openModal(title, bodyHtml, onMount){
+    const root = $('#modalRoot');
+    root.innerHTML = `
+      <div class="modal-backdrop" id="modalBackdrop">
+        <div class="modal" role="dialog" aria-modal="true">
+          <div class="modal-header"><h3>${esc(title)}</h3><button class="modal-close" id="modalCloseBtn" aria-label="Cerrar">✕</button></div>
+          <div class="modal-body">${bodyHtml}</div>
+        </div>
+      </div>`;
+    $('#modalCloseBtn').addEventListener('click', closeModal);
+    $('#modalBackdrop').addEventListener('click', (e) => { if(e.target.id === 'modalBackdrop') closeModal(); });
+    if(onMount) onMount(root);
+  }
+  function closeModal(){ $('#modalRoot').innerHTML = ''; }
+
+  function formNuevoCliente(){
+    openModal('Nuevo cliente', `
+      <form id="fCliente">
+        <div class="form-field"><label>Nombre y apellido / razón social</label><input name="nombre" required></div>
+        <div class="form-row2">
+          <div class="form-field"><label>Teléfono</label><input name="telefono" required></div>
+          <div class="form-field"><label>Email</label><input name="email" type="email"></div>
+        </div>
+        <div class="form-field"><label>Dirección</label><input name="direccion"></div>
+        <div class="form-field"><label>Notas</label><textarea name="notas" rows="2"></textarea></div>
+        <div class="field-error" id="formErr" hidden></div>
+        <div class="form-actions">
+          <button type="button" class="btn" id="cancelBtn">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar cliente</button>
+        </div>
+      </form>`, (root) => {
+        $('#cancelBtn', root).addEventListener('click', closeModal);
+        $('#fCliente', root).addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          try{
+            const row = await Data.clientes.add({
+              nombre: fd.get('nombre').trim(),
+              telefono: fd.get('telefono').trim(),
+              email: fd.get('email').trim(),
+              direccion: fd.get('direccion').trim(),
+              notas: fd.get('notas').trim(),
+            });
+            closeModal();
+            navigate('clienteDetalle', {id: row.id});
+          }catch(err){
+            const box = $('#formErr', root);
+            box.textContent = 'No se pudo guardar: ' + (err.message||err);
+            box.hidden = false;
+          }
+        });
+      });
+  }
+
+  function formNuevoAparato(clienteId){
+    openModal('Nuevo aparato / equipo', `
+      <form id="fAparato">
+        <div class="form-field"><label>Tipo</label>
+          <select name="tipo" required>${TIPOS_APARATO.map(t=>`<option>${esc(t)}</option>`).join('')}</select>
+        </div>
+        <div class="form-row2">
+          <div class="form-field"><label>Marca</label><input name="marca"></div>
+          <div class="form-field"><label>Modelo</label><input name="modelo"></div>
+        </div>
+        <div class="form-field"><label>Ubicación (opcional)</label><input name="ubicacion" placeholder="Ej: cocina, lavadero, depto 3B"></div>
+        <div class="form-field"><label>Notas</label><textarea name="notas" rows="2"></textarea></div>
+        <div class="field-error" id="formErr" hidden></div>
+        <div class="form-actions">
+          <button type="button" class="btn" id="cancelBtn">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar aparato</button>
+        </div>
+      </form>`, (root) => {
+        $('#cancelBtn', root).addEventListener('click', closeModal);
+        $('#fAparato', root).addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          try{
+            await Data.aparatos.add({
+              clienteId,
+              codigo: generarCodigo(),
+              tipo: fd.get('tipo'),
+              marca: fd.get('marca').trim(),
+              modelo: fd.get('modelo').trim(),
+              ubicacion: fd.get('ubicacion').trim(),
+              notas: fd.get('notas').trim(),
+            });
+            closeModal();
+            navigate('clienteDetalle', {id: clienteId});
+          }catch(err){
+            const box = $('#formErr', root);
+            box.textContent = 'No se pudo guardar: ' + (err.message||err);
+            box.hidden = false;
+          }
+        });
+      });
+  }
+
+  async function formNuevoServicio(preset){
+    // preset: {clienteId, aparatoId} — alguno puede venir vacío
+    const clientesList = await Data.clientes.list();
+    const clienteIdInicial = preset.clienteId || (clientesList[0] && clientesList[0].id) || '';
+    const aparatosIniciales = clienteIdInicial ? await Data.aparatos.byCliente(clienteIdInicial) : [];
+
+    openModal('Registrar servicio', `
+      <form id="fServicio">
+        <div class="form-row2">
+          <div class="form-field"><label>Cliente</label>
+            <select name="clienteId" id="selCliente">
+              ${clientesList.map(c => `<option value="${c.id}" ${c.id===clienteIdInicial?'selected':''}>${esc(c.nombre)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field"><label>Aparato / equipo</label>
+            <select name="aparatoId" id="selAparato" required>
+              ${aparatosIniciales.map(a => `<option value="${a.id}" ${a.id===preset.aparatoId?'selected':''}>${esc(a.tipo)} · ${esc(a.marca||'')}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-row2">
+          <div class="form-field"><label>Tipo de servicio</label>
+            <select name="tipoServicio" required>${TIPOS_SERVICIO.map(t=>`<option>${esc(t)}</option>`).join('')}</select>
+          </div>
+          <div class="form-field"><label>Fecha</label><input type="date" name="fecha" value="${todayStr()}" required></div>
+        </div>
+        <div class="form-field"><label>Qué se hizo</label><textarea name="descripcion" rows="3" required placeholder="Detalle del trabajo realizado, repuestos, diagnóstico…"></textarea></div>
+        <div class="form-row2">
+          <div class="form-field"><label>Técnico</label><input name="tecnico"></div>
+          <div class="form-field"><label>Costo</label><input name="costo" type="number" min="0" step="1"></div>
+        </div>
+        <div class="form-field"><label>Próximo mantenimiento sugerido (opcional)</label><input type="date" name="proximoMantenimiento"></div>
+        <div class="field-error" id="formErr" hidden></div>
+        <div class="form-actions">
+          <button type="button" class="btn" id="cancelBtn">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Guardar servicio</button>
+        </div>
+      </form>`, (root) => {
+        $('#cancelBtn', root).addEventListener('click', closeModal);
+        $('#selCliente', root).addEventListener('change', async (e) => {
+          const aps = await Data.aparatos.byCliente(e.target.value);
+          const sel = $('#selAparato', root);
+          sel.innerHTML = aps.map(a => `<option value="${a.id}">${esc(a.tipo)} · ${esc(a.marca||'')}</option>`).join('')
+            || `<option value="">Este cliente no tiene aparatos cargados</option>`;
+        });
+        $('#fServicio', root).addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const aparatoId = fd.get('aparatoId');
+          if(!aparatoId){ return; }
+          try{
+            await Data.servicios.add({
+              clienteId: fd.get('clienteId'),
+              aparatoId,
+              tipoServicio: fd.get('tipoServicio'),
+              fecha: fd.get('fecha'),
+              descripcion: fd.get('descripcion').trim(),
+              tecnico: fd.get('tecnico').trim(),
+              costo: fd.get('costo') ? Number(fd.get('costo')) : null,
+              proximoMantenimiento: fd.get('proximoMantenimiento') || null,
+            });
+            closeModal();
+            navigate('aparatoDetalle', {id: aparatoId});
+          }catch(err){
+            const box = $('#formErr', root);
+            box.textContent = 'No se pudo guardar: ' + (err.message||err);
+            box.hidden = false;
+          }
+        });
+      });
+  }
+
+  /* ============================================================
+   * 7. VISTAS
+   * ========================================================== */
+  async function renderDashboard(){
+    const [clientesList, aparatosCount, servMes, proximos, recientes] = await Promise.all([
+      Data.clientes.list(),
+      Data.aparatos.count(),
+      Data.servicios.esteMes(),
+      Data.servicios.proximos(),
+      Data.servicios.recientes(6),
+    ]);
+    const proximos30 = proximos.filter(s => daysUntil(s.proximoMantenimiento) <= 30);
+
+    const clienteById = new Map(clientesList.map(c => [c.id, c]));
+    const aparatosTodos = await Data.aparatos.all();
+    const aparatoById = new Map(aparatosTodos.map(a => [a.id, a]));
+
+    const hayEjemplo = clientesList.some(c => c.ejemplo) || aparatosTodos.some(a => a.ejemplo);
+
+    const recientesHtml = recientes.length ? recientes.map(s => {
+      const cli = clienteById.get(s.clienteId);
+      const ap = aparatoById.get(s.aparatoId);
+      return `<div class="list-item" data-goto-aparato-item="${s.aparatoId}">
+        <div class="li-main">
+          <div class="li-title">${esc(s.tipoServicio)} — ${esc(ap ? ap.tipo : 'Aparato')}</div>
+          <div class="li-sub">${esc(cli ? cli.nombre : 'Cliente')} · ${esc(s.descripcion).slice(0,70)}${s.descripcion.length>70?'…':''}</div>
+        </div>
+        <div class="li-meta">${fmtFecha(s.fecha)}</div>
+        <span class="chevron">›</span>
+      </div>`;
+    }).join('') : `<div class="empty-state">Todavía no hay servicios registrados.</div>`;
+
+    const proximosHtml = proximos30.length ? proximos30.slice(0,6).map(s => {
+      const cli = clienteById.get(s.clienteId);
+      const ap = aparatoById.get(s.aparatoId);
+      const dias = daysUntil(s.proximoMantenimiento);
+      return `<div class="list-item" data-goto-aparato-item="${s.aparatoId}">
+        <div class="li-main">
+          <div class="li-title">${esc(ap ? ap.tipo : 'Aparato')} ${ap && ap.marca ? '· '+esc(ap.marca) : ''}</div>
+          <div class="li-sub">${esc(cli ? cli.nombre : '')}</div>
+        </div>
+        <div class="li-meta"><span class="badge ${dias<=7?'badge-warning':'badge-neutral'}">${fmtFecha(s.proximoMantenimiento)}</span></div>
+      </div>`;
+    }).join('') : `<div class="empty-state">No hay mantenimientos próximos en los siguientes 30 días.</div>`;
+
+    $('#content').innerHTML = `
+      ${hayEjemplo ? `<div class="banner"><span>🧪</span><span><strong>Estás viendo datos de ejemplo.</strong> Cargá tus propios clientes cuando quieras — podés borrar el ejemplo en cualquier momento.</span><button class="btn btn-sm" id="clearExampleBtn">Borrar datos de ejemplo</button></div>` : ''}
+      <div class="card card-pad" style="margin-bottom:20px;">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:230px;">
+            <div class="section-title" style="margin-bottom:3px;">Buscar por código de aparato</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Si un cliente te manda por WhatsApp una foto de la etiqueta, escribí o pegá acá el código y vas directo a su historial.</div>
+          </div>
+          <form id="fBuscarCodigo" style="display:flex;gap:8px;flex:none;flex-wrap:wrap;">
+            <input id="inputCodigo" class="mono" style="padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:14px;min-width:160px;text-transform:uppercase;" placeholder="GDG-XXXXX" autocomplete="off">
+            <button class="btn btn-primary" type="submit">Buscar</button>
+          </form>
+        </div>
+        <div id="codigoError" class="field-error" style="margin-top:8px;" hidden></div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-tile"><div class="kpi-label">Clientes</div><div class="kpi-value">${clientesList.length}</div></div>
+        <div class="kpi-tile"><div class="kpi-label">Aparatos / equipos</div><div class="kpi-value">${aparatosCount}</div></div>
+        <div class="kpi-tile"><div class="kpi-label">Servicios este mes</div><div class="kpi-value">${servMes.length}</div></div>
+        <div class="kpi-tile"><div class="kpi-label">Mantenimientos próx. 30 días</div><div class="kpi-value accent">${proximos30.length}</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-pad">
+            <div class="section-row"><h2 class="section-title">Actividad reciente</h2><button class="btn btn-sm btn-accent" id="btnNuevoServicioDash">+ Registrar servicio</button></div>
+          </div>
+          <div class="list">${recientesHtml}</div>
+        </div>
+        <div class="card">
+          <div class="card-pad"><h2 class="section-title">Próximos mantenimientos</h2></div>
+          <div class="list">${proximosHtml}</div>
+        </div>
+      </div>`;
+
+    $$('[data-goto-aparato-item]').forEach(el => el.addEventListener('click', () => navigate('aparatoDetalle', {id: el.dataset.gotoAparatoItem})));
+    const btnServ = $('#btnNuevoServicioDash');
+    if(btnServ) btnServ.addEventListener('click', () => formNuevoServicio({}));
+    const btnClear = $('#clearExampleBtn');
+    if(btnClear) btnClear.addEventListener('click', async () => { await Data.deleteExampleData(); render(); });
+    const fBuscarCodigo = $('#fBuscarCodigo');
+    if(fBuscarCodigo) fBuscarCodigo.addEventListener('submit', (e) => { e.preventDefault(); buscarPorCodigo($('#inputCodigo').value); });
+  }
+
+  async function buscarPorCodigo(raw){
+    const codigo = (raw||'').trim().toUpperCase();
+    const errBox = $('#codigoError');
+    if(errBox) errBox.hidden = true;
+    if(!codigo) return;
+    try{
+      const encontrado = await Data.buscarPorCodigo(codigo);
+      if(encontrado){
+        navigate('aparatoDetalle', {id: encontrado.id});
+      } else if(errBox){
+        errBox.textContent = `No se encontró ningún aparato con el código "${codigo}". Revisá que esté bien escrito.`;
+        errBox.hidden = false;
+      }
+    }catch(err){
+      if(errBox){ errBox.textContent = 'Error al buscar: ' + (err.message||err); errBox.hidden = false; }
+    }
+  }
+
+  async function renderClientes(){
+    const clientesList = await Data.clientes.list();
+    const itemsHtml = clientesList.length ? clientesList.map(c => `<div class="list-item" data-goto-cliente-item="${c.id}">
+        <div class="li-main">
+          <div class="li-title">${esc(c.nombre)}</div>
+          <div class="li-sub">${esc(c.direccion || 'Sin dirección cargada')}</div>
+        </div>
+        <div class="li-meta">${esc(c.telefono||'')}</div>
+        <span class="chevron">›</span>
+      </div>`).join('') : `<div class="empty-state">Todavía no cargaste clientes.<br><button class="btn btn-primary" id="emptyNuevoCliente">+ Nuevo cliente</button></div>`;
+
+    $('#content').innerHTML = `
+      <div class="section-row">
+        <div></div>
+        <button class="btn btn-primary" id="btnNuevoCliente">+ Nuevo cliente</button>
+      </div>
+      <div class="card"><div class="list">${itemsHtml}</div></div>`;
+
+    $$('[data-goto-cliente-item]').forEach(el => el.addEventListener('click', () => navigate('clienteDetalle', {id: el.dataset.gotoClienteItem})));
+    const b1 = $('#btnNuevoCliente'); if(b1) b1.addEventListener('click', formNuevoCliente);
+    const b2 = $('#emptyNuevoCliente'); if(b2) b2.addEventListener('click', formNuevoCliente);
+  }
+
+  async function renderClienteDetalle(id){
+    const c = await Data.clientes.get(id);
+    if(!c){ $('#content').innerHTML = `<div class="empty-state">Este cliente ya no existe.</div>`; return; }
+    const aparatosList = await Data.aparatos.byCliente(id);
+
+    const aparatosHtml = aparatosList.length ? `<div class="aparato-grid">${aparatosList.map(a => `<div class="aparato-card" data-goto-aparato-item="${a.id}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span class="aparato-type">${esc(a.tipo)}</span>
+          ${a.codigo ? `<span class="codigo-badge">${esc(a.codigo)}</span>` : `<span class="codigo-badge" style="opacity:.6;">sin código</span>`}
+        </div>
+        <span class="aparato-name">${esc(a.marca || 'Sin marca')} ${esc(a.modelo||'')}</span>
+        <span class="aparato-meta">${esc(a.ubicacion || 'Sin ubicación')}</span>
+      </div>`).join('')}</div>` : `<div class="empty-state">Este cliente todavía no tiene aparatos cargados.</div>`;
+
+    $('#content').innerHTML = `
+      <div class="breadcrumb"><button data-goto-view="clientes">Clientes</button><span>/</span><span>${esc(c.nombre)}</span></div>
+      <div class="detail-header">
+        <div>
+          <div class="detail-title">${esc(c.nombre)}</div>
+          <div class="detail-sub">
+            <span>📞 ${esc(c.telefono||'—')}</span>
+            <span>✉️ ${esc(c.email||'—')}</span>
+            <span>📍 ${esc(c.direccion||'—')}</span>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn btn-accent" id="btnRegistrarServicio">+ Registrar servicio</button>
+          <button class="btn btn-primary" id="btnNuevoAparato">+ Nuevo aparato</button>
+        </div>
+      </div>
+      ${c.notas ? `<div class="card card-pad" style="margin-bottom:18px;font-size:13.5px;color:var(--text-muted)">${esc(c.notas)}</div>` : ''}
+      <h2 class="section-title">Aparatos y equipos</h2>
+      ${aparatosHtml}`;
+
+    $('[data-goto-view]').addEventListener('click', () => navigate('clientes'));
+    $$('[data-goto-aparato-item]').forEach(el => el.addEventListener('click', () => navigate('aparatoDetalle', {id: el.dataset.gotoAparatoItem})));
+    $('#btnNuevoAparato').addEventListener('click', () => formNuevoAparato(id));
+    $('#btnRegistrarServicio').addEventListener('click', () => formNuevoServicio({clienteId: id}));
+  }
+
+  async function renderAparatoDetalle(id){
+    const a = await Data.aparatos.get(id);
+    if(!a){ $('#content').innerHTML = `<div class="empty-state">Este aparato ya no existe.</div>`; return; }
+    const cliente = a.clienteId ? await Data.clientes.get(a.clienteId) : null;
+    const historialList = await Data.servicios.byAparato(id);
+
+    const filasHtml = historialList.length ? historialList.map(s => `<tr>
+        <td class="num">${fmtFecha(s.fecha)}</td>
+        <td><span class="badge badge-accent">${esc(s.tipoServicio)}</span></td>
+        <td>${esc(s.descripcion)}</td>
+        <td>${esc(s.tecnico||'—')}</td>
+        <td class="num">${fmtMoneda(s.costo)}</td>
+      </tr>`).join('') : '';
+
+    $('#content').innerHTML = `
+      <div class="breadcrumb">
+        <button data-goto-view="clientes">Clientes</button><span>/</span>
+        <button data-goto-cliente="${a.clienteId}">${esc(cliente ? cliente.nombre : 'Cliente')}</button><span>/</span>
+        <span>${esc(a.tipo)}</span>
+      </div>
+      <div class="detail-header">
+        <div>
+          <div class="detail-title">${esc(a.tipo)} ${a.marca ? '· '+esc(a.marca) : ''}</div>
+          <div class="detail-sub">
+            ${a.codigo ? `<span class="codigo-badge">${esc(a.codigo)}</span>` : ''}
+            <span>Modelo: ${esc(a.modelo||'—')}</span>
+            <span>Ubicación: ${esc(a.ubicacion||'—')}</span>
+            <span>Cliente: ${esc(cliente ? cliente.nombre : '—')}</span>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn" id="btnVerEtiqueta">🏷️ Ver etiqueta</button>
+          <button class="btn btn-accent" id="btnRegistrarServicio">+ Registrar servicio</button>
+        </div>
+      </div>
+      ${a.notas ? `<div class="card card-pad" style="margin-bottom:18px;font-size:13.5px;color:var(--text-muted)">${esc(a.notas)}</div>` : ''}
+      <h2 class="section-title">Historial de mantenimiento</h2>
+      <div class="card" style="overflow:auto">
+        ${historialList.length ? `<table class="table">
+          <thead><tr><th>Fecha</th><th>Tipo</th><th>Qué se hizo</th><th>Técnico</th><th>Costo</th></tr></thead>
+          <tbody>${filasHtml}</tbody>
+        </table>` : `<div class="empty-state">Todavía no hay servicios registrados para este aparato.</div>`}
+      </div>`;
+
+    $('[data-goto-view]').addEventListener('click', () => navigate('clientes'));
+    const bc = $('[data-goto-cliente]'); if(bc) bc.addEventListener('click', () => navigate('clienteDetalle', {id: a.clienteId}));
+    $('#btnRegistrarServicio').addEventListener('click', () => formNuevoServicio({clienteId: a.clienteId, aparatoId: id}));
+    $('#btnVerEtiqueta').addEventListener('click', () => openEtiquetaModal(id, a, cliente));
+  }
+
+  /* ============================================================
+   * 7b. IDENTIFICACIÓN FÍSICA — código + QR imprimible por aparato
+   * ========================================================== */
+  async function openEtiquetaModal(aparatoId, aparato, cliente){
+    if(!aparato.codigo){
+      openModal('Este aparato todavía no tiene código', `
+        <p style="font-size:14px;color:var(--text-muted);margin-top:0;">Se cargó antes de que existiera el código de identificación. Asignale uno ahora — queda fijo para siempre, y listo para pegar en el equipo.</p>
+        <div class="form-actions" style="justify-content:flex-start;">
+          <button class="btn btn-accent" id="btnAsignarCodigo">Asignar código</button>
+        </div>`, (root) => {
+          $('#btnAsignarCodigo', root).addEventListener('click', async () => {
+            const nuevo = generarCodigo();
+            await Data.aparatos.update(aparatoId, {codigo: nuevo});
+            closeModal();
+            const fresh = await Data.aparatos.get(aparatoId);
+            openEtiquetaModal(aparatoId, fresh, cliente);
+          });
+        });
+      return;
+    }
+    const qrText = SITE_BASE + pathFor('aparatoDetalle', {id: aparatoId});
+    openModal('Etiqueta del aparato', `
+      <div class="label-card">
+        <div class="label-qr-box" id="qrBox"></div>
+        <div class="label-code">${esc(aparato.codigo)}</div>
+        <div class="label-meta">${esc(aparato.tipo)}${aparato.marca?' · '+esc(aparato.marca):''}<br>${esc(cliente ? cliente.nombre : '')}</div>
+      </div>
+      <p class="label-hint" style="max-width:none;text-align:left;margin:14px 0 4px;">Copiá el código (o el link del QR) y pegalo en la app de tu impresora de etiquetas portátil — por ejemplo Niimbot — para imprimirla ahí. También podés imprimir esta pantalla con Ctrl/Cmd+P.</p>
+      <div class="form-actions" style="flex-wrap:wrap;">
+        <button type="button" class="btn" id="cancelBtn">Cerrar</button>
+        <button type="button" class="btn" id="btnCopiarLink">🔗 Copiar link del QR</button>
+        <button type="button" class="btn btn-primary" id="btnCopiarCodigo">📋 Copiar código</button>
+      </div>`, (root) => {
+        $('#cancelBtn', root).addEventListener('click', closeModal);
+        if(window.QRCode){
+          new QRCode($('#qrBox', root), {text: qrText, width:132, height:132, correctLevel: QRCode.CorrectLevel.M});
+        } else {
+          $('#qrBox', root).innerHTML = '<div style="font-size:11px;color:var(--text-muted);padding:24px 16px;max-width:132px;">QR no disponible — el código igual sirve para buscarlo.</div>';
+        }
+        $('#btnCopiarCodigo', root).addEventListener('click', () => copyText(aparato.codigo, $('#btnCopiarCodigo', root)));
+        $('#btnCopiarLink', root).addEventListener('click', () => copyText(qrText, $('#btnCopiarLink', root)));
+      });
+  }
+
+  function fallbackCopy(text){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try{ document.execCommand('copy'); }catch(e){ /* sin soporte, no pasa nada */ }
+    document.body.removeChild(ta);
+  }
+  async function copyText(text, btn){
+    let ok = false;
+    try{ await navigator.clipboard.writeText(text); ok = true; }catch(e){ /* probamos el método alternativo */ }
+    if(!ok){ try{ fallbackCopy(text); ok = true; }catch(e){ /* sin soporte en este navegador */ } }
+    if(btn){
+      const original = btn.dataset.originalLabel || btn.textContent;
+      btn.dataset.originalLabel = original;
+      btn.textContent = ok ? '✓ Copiado' : 'No se pudo copiar';
+      setTimeout(() => { btn.textContent = original; }, 1500);
+    }
+  }
+
+  /* ============================================================
+   * 8. RENDER PRINCIPAL / ROUTER
+   * ========================================================== */
+  const VIEW_TITLES = { dashboard:'Panel', clientes:'Clientes', clienteDetalle:'Cliente', aparatoDetalle:'Aparato' };
+
+  async function render(){
+    $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === State.view || (State.view!=='dashboard' && State.view!=='clientes' && b.dataset.view==='clientes')));
+    $('#viewTitle').textContent = VIEW_TITLES[State.view] || '';
+    $('#content').innerHTML = `<div class="loading">Cargando…</div>`;
+    try{
+      if(State.view === 'dashboard') await renderDashboard();
+      else if(State.view === 'clientes') await renderClientes();
+      else if(State.view === 'clienteDetalle') await renderClienteDetalle(State.params.id);
+      else if(State.view === 'aparatoDetalle') await renderAparatoDetalle(State.params.id);
+    }catch(err){
+      console.error(err);
+      $('#content').innerHTML = `<div class="empty-state">Ocurrió un problema cargando esta vista.</div>`;
+    }
+  }
+
+  /* ============================================================
+   * 9. BOOTSTRAP DE LA APP (una sola vez, tras el primer login)
+   * ========================================================== */
+  function bootApp(){
+    $$('#nav .nav-item').forEach(btn => btn.addEventListener('click', () => navigate(btn.dataset.view, {})));
+    $('#searchInput').addEventListener('input', onSearchInput);
+    $('#searchInput').addEventListener('focus', (e) => { if(e.target.value.trim()) runSearch(e.target.value.trim()); });
+
+    // Ruta inicial: si el link (o un QR escaneado) apunta a un aparato o cliente puntual, abre ahí directo
+    const hash = location.hash || '';
+    let m = hash.match(/^#\/aparato\/(.+)$/);
+    if(m){ State.view = 'aparatoDetalle'; State.params = {id: decodeURIComponent(m[1])}; render(); return; }
+    m = hash.match(/^#\/cliente\/(.+)$/);
+    if(m){ State.view = 'clienteDetalle'; State.params = {id: decodeURIComponent(m[1])}; render(); return; }
+    render();
+  }
+})();
+</script>
+</body>
+</html>
