@@ -1021,6 +1021,98 @@
     if(m){ State.view = 'clienteDetalle'; State.params = {id: decodeURIComponent(m[1])}; render(); return; }
     render();
   }
+/* ============================================================
+   * RECUPERAR CONTRASEÑA (agregado después de publicar)
+   * ========================================================== */
+  (function(){
+    const card = document.querySelector('.auth-card');
+    const toggleBox = $('#authToggle');
+    const pwInput = document.querySelector('#fAuth input[name=password]');
+    const pwField = pwInput.closest('.form-field');
+    const fAuthForm = $('#fAuth');
+
+    const link = document.createElement('div');
+    link.style.textAlign = 'center';
+    link.style.marginTop = '10px';
+    link.innerHTML = '<button type="button" id="btnForgotPw" style="background:none;border:none;color:var(--primary);cursor:pointer;font:inherit;text-decoration:underline;padding:0;">¿Olvidaste tu contraseña?</button>';
+    toggleBox.insertAdjacentElement('afterend', link);
+    const forgotBtn = link.querySelector('#btnForgotPw');
+
+    let recoveryMode = false;
+
+    function enterRecovery(){
+      recoveryMode = true;
+      pwField.style.display = 'none';
+      pwInput.required = false;
+      $('#authSubtitle').textContent = 'Ingresá tu email y te mandamos un link para elegir una nueva contraseña';
+      $('#authSubmitBtn').textContent = 'Enviar link';
+      toggleBox.style.display = 'none';
+      forgotBtn.textContent = 'Volver a iniciar sesión';
+      $('#authMsgBox').innerHTML = '';
+    }
+    function exitRecovery(){
+      recoveryMode = false;
+      pwField.style.display = '';
+      pwInput.required = true;
+      setAuthMode('login');
+      toggleBox.style.display = '';
+      forgotBtn.textContent = '¿Olvidaste tu contraseña?';
+    }
+    forgotBtn.addEventListener('click', () => { recoveryMode ? exitRecovery() : enterRecovery(); });
+
+    fAuthForm.addEventListener('submit', async (e) => {
+      if(!recoveryMode) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const email = e.target.email.value.trim();
+      const btn = $('#authSubmitBtn');
+      btn.disabled = true;
+      $('#authMsgBox').innerHTML = '';
+      try{
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: SITE_BASE });
+        if(error) throw error;
+        $('#authMsgBox').innerHTML = '<div class="auth-notice">Te mandamos un mail con un link para elegir una nueva contraseña.</div>';
+      }catch(err){
+        $('#authMsgBox').innerHTML = `<div class="auth-error">${esc(err.message || 'Ocurrió un error.')}</div>`;
+      }finally{
+        btn.disabled = false;
+      }
+    }, true);
+
+    function showSetNewPassword(){
+      $('#appShell').hidden = true;
+      $('#authScreen').hidden = false;
+      card.innerHTML = `
+        <span class="auth-logo"><img src="logo.png" alt="Soluciones Integrales GDG"></span>
+        <h1 class="auth-title">Nueva contraseña</h1>
+        <p class="auth-sub">Elegí tu nueva contraseña</p>
+        <div id="newPwMsg"></div>
+        <form id="fNewPw">
+          <div class="form-field"><label>Contraseña nueva</label><input name="password" type="password" required minlength="6" autocomplete="new-password"></div>
+          <button type="submit" class="btn btn-primary auth-submit">Guardar contraseña</button>
+        </form>
+      `;
+      $('#fNewPw').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pw = e.target.password.value;
+        const btn = e.target.querySelector('button');
+        btn.disabled = true;
+        try{
+          const { error } = await sb.auth.updateUser({ password: pw });
+          if(error) throw error;
+          $('#newPwMsg').innerHTML = '<div class="auth-notice">Contraseña actualizada. Entrando…</div>';
+          setTimeout(() => location.reload(), 1200);
+        }catch(err){
+          $('#newPwMsg').innerHTML = `<div class="auth-error">${esc(err.message || 'Ocurrió un error.')}</div>`;
+          btn.disabled = false;
+        }
+      });
+    }
+
+    sb.auth.onAuthStateChange((event) => {
+      if(event === 'PASSWORD_RECOVERY') showSetNewPassword();
+    });
+  })();
 })();
 </script>
 </body>
